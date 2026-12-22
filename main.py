@@ -1,6 +1,9 @@
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, UploadFile
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from cloud_stats import parse_points, sample_points, summarize_points
 from database import init_db, load_cloud, load_clouds, save_cloud
@@ -14,6 +17,13 @@ async def lifespan(app):
 app = FastAPI(title="Mini Point-Cloud Viewer", lifespan=lifespan)
 MAX_FILE_SIZE = 10 * 1024 * 1024
 POINT_LIMIT = 5_000
+STATIC_DIR = Path(__file__).with_name("static")
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+
+@app.get("/", include_in_schema=False)
+def viewer():
+    return FileResponse(STATIC_DIR / "index.html")
 
 
 @app.get("/health")

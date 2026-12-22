@@ -1,6 +1,6 @@
 # Mini Point-Cloud Viewer
 
-I'm keeping this small: a FastAPI backend for reading point files and a viewer for looking at them from above. Right now you can upload files, list them, and fetch the points and stats for one file. The viewer isn't hooked up in this repo yet.
+This is a small app for uploading point files and looking at them from above. FastAPI handles the upload and SQLite keeps the points and stats. The page is plain HTML, CSS, and JavaScript, so there's no separate frontend build.
 
 ## Run it
 
@@ -12,7 +12,7 @@ py -m venv .venv
 .\.venv\Scripts\python.exe -m uvicorn main:app --reload
 ```
 
-Open [the API docs](http://127.0.0.1:8000/docs) or check [`/health`](http://127.0.0.1:8000/health) to make sure the server started.
+Open [the viewer](http://127.0.0.1:8000/) to upload a file or pick one from the list. The canvas plots X and Y, with Z shown by color. For the API on its own, open [the API docs](http://127.0.0.1:8000/docs) or check [`/health`](http://127.0.0.1:8000/health) to make sure the server started.
 
 ## Try an upload
 
@@ -37,6 +37,10 @@ The stats code takes the smallest and largest value on each axis for the boundin
 .\.venv\Scripts\python.exe -m unittest -v
 ```
 
+## With more time
+
+I'd read uploads line by line and avoid loading every point into memory just to draw a sample. I'd also add zoom and pan for dense clouds.
+
 ## AI use
 
-I used ChatGPT to scaffold FastAPI, help write and test the parser and stats code, connect the upload route to SQLite, and implement and test the list, detail, and sampling logic.
+I used ChatGPT to scaffold FastAPI, help write and test the parser and stats code, connect the upload route to SQLite, and help implement and test the list, detail, sampling, and canvas viewer.

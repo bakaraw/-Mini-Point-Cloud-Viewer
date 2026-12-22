@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mini Point-Cloud Viewer</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>Mini Point-Cloud Viewer</h1>
+    <p>Upload a text file with one <code>x,y,z</code> point per line.</p>
+    <form id="upload-form">
+      <label for="file">Point file</label>
+      <input id="file" name="file" type="file" accept=".txt,text/plain" required>
+      <button id="upload-button">Upload</button>
+    </form>
+    <p id="status" role="status"></p>
+
+    <section>
+      <h2>Uploaded files</h2>
+      <p id="empty-list">No files yet.</p>
+      <ul id="files"></ul>
+    </section>
+
+    <section id="detail" hidden>
+      <h2 id="filename"></h2>
+      <p id="counts"></p>
+      <table id="stats">
+        <caption>Bounds and centroid</caption>
+        <thead><tr><th>Axis</th><th>Min</th><th>Max</th><th>Average</th></tr></thead>
+        <tbody id="axes"></tbody>
+      </table>
+      <h3>Top-down view</h3>
+      <p id="plot-note"></p>
+      <canvas id="plot" width="700" height="420" aria-label="Top-down plot of X and Y coordinates. Color shows Z."></canvas>
+      <p id="legend">Z: blue = low, red = high</p>
+    </section>
+  </main>
+</body>
+</html>
