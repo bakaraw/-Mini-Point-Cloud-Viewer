@@ -1,6 +1,6 @@
 import unittest
 
-from cloud_stats import parse_points
+from cloud_stats import parse_points, summarize_points
 
 
 class ParsePointsTests(unittest.TestCase):
@@ -18,3 +18,31 @@ class ParsePointsTests(unittest.TestCase):
 
     def test_empty_file_has_no_rows_to_skip(self):
         self.assertEqual(parse_points(b""), ([], 0))
+
+
+class SummarizePointsTests(unittest.TestCase):
+    def test_bounds_and_centroid_use_valid_points_only(self):
+        points, skipped = parse_points(b"1,2,3\nbad\n-1,4,5\n")
+        self.assertEqual(
+            summarize_points(points, skipped),
+            {
+                "valid_points": 2,
+                "skipped_lines": 1,
+                "bounding_box": {
+                    "x": {"min": -1, "max": 1},
+                    "y": {"min": 2, "max": 4},
+                    "z": {"min": 3, "max": 5},
+                },
+                "centroid": {"x": 0, "y": 3, "z": 4},
+            },
+        )
+
+    def test_all_invalid_rows_have_no_bounds_or_centroid(self):
+        points, skipped = parse_points(b"bad\n1,2,inf\n")
+        stats = summarize_points(points, skipped)
+        self.assertEqual(stats, {
+            "valid_points": 0,
+            "skipped_lines": 2,
+            "bounding_box": None,
+            "centroid": None,
+        })

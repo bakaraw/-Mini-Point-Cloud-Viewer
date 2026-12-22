@@ -1,4 +1,5 @@
 from math import isfinite
+from statistics import mean
 
 
 def parse_points(content):
@@ -26,3 +27,30 @@ def parse_points(content):
         points.append((x, y, z))
 
     return points, skipped_lines
+
+
+def summarize_points(points, skipped_lines):
+    stats = {
+        "valid_points": len(points),
+        "skipped_lines": skipped_lines,
+        "bounding_box": None,
+        "centroid": None,
+    }
+    if not points:
+        return stats
+
+    coordinates = {"x": [], "y": [], "z": []}
+    for x, y, z in points:
+        coordinates["x"].append(x)
+        coordinates["y"].append(y)
+        coordinates["z"].append(z)
+
+    bounding_box = {}
+    centroid = {}
+    for axis, values in coordinates.items():
+        bounding_box[axis] = {"min": min(values), "max": max(values)}
+        centroid[axis] = mean(values)
+
+    stats["bounding_box"] = bounding_box
+    stats["centroid"] = centroid
+    return stats
