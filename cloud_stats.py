@@ -54,3 +54,15 @@ def summarize_points(points, skipped_lines):
     stats["bounding_box"] = bounding_box
     stats["centroid"] = centroid
     return stats
+
+def sample_points(points, limit):
+    if len(points) <= limit:
+        return points
+
+    sampled = []
+    # Spread the sample from the first point to the last point in file order.
+    last_index = len(points) - 1
+    for index in range(limit):
+        point_index = index * last_index // (limit - 1)
+        sampled.append(points[point_index])
+    return sampled

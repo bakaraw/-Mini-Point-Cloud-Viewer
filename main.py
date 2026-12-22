@@ -1,10 +1,19 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, HTTPException, UploadFile
 
-from cloud_stats import parse_points, summarize_points
-from database import save_cloud
+from cloud_stats import parse_points, sample_points, summarize_points
+from database import init_db, load_cloud, load_clouds, save_cloud
 
-app = FastAPI(title="Mini Point-Cloud Viewer")
+@asynccontextmanager
+async def lifespan(app):
+    init_db()
+    yield
+
+
+app = FastAPI(title="Mini Point-Cloud Viewer", lifespan=lifespan)
 MAX_FILE_SIZE = 10 * 1024 * 1024
+POINT_LIMIT = 5_000
 
 
 @app.get("/health")
@@ -23,3 +32,20 @@ def upload_cloud(file: UploadFile):
     filename = file.filename or "cloud.txt"
     cloud_id = save_cloud(filename, points, stats)
     return {"id": cloud_id, "filename": filename, **stats}
+
+@app.get("/api/clouds")
+def list_clouds():
+    return load_clouds()
+
+
+@app.get("/api/clouds/{cloud_id}")
+def get_cloud(cloud_id: int):
+    cloud = load_cloud(cloud_id)
+    if cloud is None:
+        raise HTTPException(status_code=404, detail="Cloud not found.")
+
+    points = cloud["points"]
+    cloud["downsampled"] = len(points) > POINT_LIMIT
+    if cloud["downsampled"]:
+        cloud["points"] = sample_points(points, POINT_LIMIT)
+    return cloud

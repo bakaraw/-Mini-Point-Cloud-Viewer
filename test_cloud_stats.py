@@ -1,6 +1,6 @@
 import unittest
 
-from cloud_stats import parse_points, summarize_points
+from cloud_stats import parse_points, sample_points, summarize_points
 
 
 class ParsePointsTests(unittest.TestCase):
@@ -46,3 +46,13 @@ class SummarizePointsTests(unittest.TestCase):
             "bounding_box": None,
             "centroid": None,
         })
+
+class SamplePointsTests(unittest.TestCase):
+    def test_sampling_keeps_both_ends(self):
+        points = [(x, 0, 0) for x in range(9)]
+        self.assertEqual(sample_points(points, 3), [points[0], points[4], points[8]])
+
+    def test_sampling_keeps_all_points_at_or_below_limit(self):
+        points = [(0, 0, 0), (1, 1, 1)]
+        self.assertEqual(sample_points(points, 2), points)
+        self.assertEqual(sample_points([], 2), [])
