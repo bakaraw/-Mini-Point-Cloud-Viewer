@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.env
+/clouds.sqlite3
+/clouds.sqlite3-*
+/sample_small.txt
+/sample_large.txt
