@@ -10,4 +10,4 @@ Open http://127.0.0.1:8000/docs or http://127.0.0.1:8000/health.
 
 ## AI use
 
-I used ChatGPT to set up the basic FastAPI project.
+I used ChatGPT to set up the basic FastAPI project and to write and test the point parser.
